@@ -21,7 +21,7 @@ func (k Keeper) GetParams(ctx sdk.Context) (params types.Params) {
 		return params
 	}
 	if k.legacyAdapter != nil && k.legacyAdapter.IsLegacy(ctx) {
-		params, err := k.legacyAdapter.UnmarshalLegacyParams(bz)
+		params, err := k.legacyAdapter.UnmarshalParams(bz)
 		if err != nil {
 			panic(err)
 		}
