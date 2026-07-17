@@ -12,7 +12,7 @@ import (
 	tmrpcclient "github.com/cometbft/cometbft/rpc/client"
 	tmrpctypes "github.com/cometbft/cometbft/rpc/core/types"
 
-	"github.com/cosmos/evm/rpc/backend/eth"
+	"github.com/cosmos/evm/legacy"
 	rpctypes "github.com/cosmos/evm/rpc/types"
 	evmtypes "github.com/cosmos/evm/x/vm/types"
 
@@ -59,13 +59,13 @@ func (b *Backend) TraceTransaction(hash common.Hash, config *rpctypes.TraceConfi
 		}
 		for _, msg := range tx.GetMsgs() {
 			// Try to adapt the message to our unified interface
-			ethMsg := eth.TryAdaptEthTxMsg(msg)
+			ethMsg := legacy.TryAdaptEthTxMsg(msg)
 			if ethMsg == nil {
 				continue
 			}
 
 			// Convert to new format for predecessors
-			convertedMsg, err := eth.ConvertToNewEVMMsgWithChainID(ethMsg, b.EvmChainID)
+			convertedMsg, err := legacy.ConvertToNewEVMMsgWithChainID(ethMsg, b.EvmChainID)
 			if err != nil {
 				b.Logger.Debug("failed to convert ethereum tx", "height", blk.Block.Height, "error", err.Error())
 				continue
@@ -83,12 +83,12 @@ func (b *Backend) TraceTransaction(hash common.Hash, config *rpctypes.TraceConfi
 	// add predecessor messages in current cosmos tx
 	index := int(transaction.MsgIndex) // #nosec G115
 	for i := 0; i < index; i++ {
-		ethMsg := eth.TryAdaptEthTxMsg(tx.GetMsgs()[i])
+		ethMsg := legacy.TryAdaptEthTxMsg(tx.GetMsgs()[i])
 		if ethMsg == nil {
 			continue
 		}
 		// Convert to new format for predecessors
-		convertedMsg, err := eth.ConvertToNewEVMMsgWithChainID(ethMsg, b.EvmChainID)
+		convertedMsg, err := legacy.ConvertToNewEVMMsgWithChainID(ethMsg, b.EvmChainID)
 		if err != nil {
 			b.Logger.Debug("failed to convert ethereum tx", "error", err.Error())
 			continue
@@ -97,14 +97,14 @@ func (b *Backend) TraceTransaction(hash common.Hash, config *rpctypes.TraceConfi
 	}
 
 	// Adapt the target message
-	adaptedMsg, err := eth.AdaptEthTxMsg(tx.GetMsgs()[transaction.MsgIndex])
+	adaptedMsg, err := legacy.AdaptEthTxMsg(tx.GetMsgs()[transaction.MsgIndex])
 	if err != nil {
 		b.Logger.Debug("invalid transaction type", "type", fmt.Sprintf("%T", tx))
 		return nil, fmt.Errorf("invalid transaction type %T", tx)
 	}
 
 	// Convert to new format
-	ethMessage, err := eth.ConvertToNewEVMMsgWithChainID(adaptedMsg, b.EvmChainID)
+	ethMessage, err := legacy.ConvertToNewEVMMsgWithChainID(adaptedMsg, b.EvmChainID)
 	if err != nil {
 		b.Logger.Debug("failed to convert ethereum tx", "error", err.Error())
 		return nil, fmt.Errorf("failed to convert ethereum tx: %w", err)
@@ -203,13 +203,13 @@ func (b *Backend) TraceBlock(height rpctypes.BlockNumber,
 
 		for _, msg := range decodedTx.GetMsgs() {
 			// Try to adapt the message to our unified interface
-			ethMsg := eth.TryAdaptEthTxMsg(msg)
+			ethMsg := legacy.TryAdaptEthTxMsg(msg)
 			if ethMsg == nil {
 				// Just considers Ethereum transactions
 				continue
 			}
 			// Convert to new format
-			convertedMsg, err := eth.ConvertToNewEVMMsgWithChainID(ethMsg, b.EvmChainID)
+			convertedMsg, err := legacy.ConvertToNewEVMMsgWithChainID(ethMsg, b.EvmChainID)
 			if err != nil {
 				b.Logger.Debug("failed to convert ethereum tx", "error", err.Error())
 				continue

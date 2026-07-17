@@ -13,7 +13,7 @@ import (
 
 	cmtrpctypes "github.com/cometbft/cometbft/rpc/core/types"
 
-	"github.com/cosmos/evm/rpc/backend/eth"
+	"github.com/cosmos/evm/legacy"
 	rpctypes "github.com/cosmos/evm/rpc/types"
 	evmtypes "github.com/cosmos/evm/x/vm/types"
 
@@ -112,7 +112,7 @@ func (b *Backend) EthMsgsFromCometBlock(
 
 		for _, msg := range tx.GetMsgs() {
 			// Try to adapt the message to our unified interface
-			ethMsg := eth.TryAdaptEthTxMsg(msg)
+			ethMsg := legacy.TryAdaptEthTxMsg(msg)
 			if ethMsg == nil {
 				// Not an Ethereum transaction message
 				continue
@@ -120,7 +120,7 @@ func (b *Backend) EthMsgsFromCometBlock(
 
 			// Convert to new EVM format for return
 			// Use the chain ID from the backend
-			convertedMsg, err := eth.ConvertToNewEVMMsgWithChainID(ethMsg, b.EvmChainID)
+			convertedMsg, err := legacy.ConvertToNewEVMMsgWithChainID(ethMsg, b.EvmChainID)
 			if err != nil {
 				b.Logger.Debug("failed to convert ethereum tx", "height", block.Height, "error", err.Error())
 				continue
