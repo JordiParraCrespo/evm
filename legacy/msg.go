@@ -1,4 +1,4 @@
-package eth
+package legacy
 
 import (
 	"github.com/ethereum/go-ethereum/common"
