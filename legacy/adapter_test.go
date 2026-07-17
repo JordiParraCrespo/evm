@@ -15,8 +15,8 @@ func ctxAt(height int64) sdk.Context {
 	return sdk.Context{}.WithBlockHeight(height)
 }
 
-// loadedAdapter builds an adapter and reads its upgrade height once
-func loadedAdapter(t *testing.T, v9Height int64) *legacy.LegacyAdapter {
+// newLoadedTestLegacyAdapter builds an adapter and reads its upgrade height once
+func newLoadedTestLegacyAdapter(t *testing.T, v9Height int64) *legacy.LegacyAdapter {
 	t.Helper()
 	a := legacy.NewLegacyAdapter(nil, legacytestutil.FakeUpgradeKeeper{V9Height: v9Height}, nil)
 	require.NoError(t, a.Load(ctxAt(0)))
@@ -24,16 +24,16 @@ func loadedAdapter(t *testing.T, v9Height int64) *legacy.LegacyAdapter {
 }
 
 func TestIsLegacy(t *testing.T) {
-	require.Equal(t, "v9.0.0", legacy.V9)
+	require.Equal(t, "v9.0.0", legacy.CosmosEVMUpgradeName)
 
-	adapter := loadedAdapter(t, legacytestutil.V9Height)
+	adapter := newLoadedTestLegacyAdapter(t, legacytestutil.V9Height)
 	require.True(t, adapter.IsLegacy(ctxAt(legacytestutil.V9Height-1)))
 	require.False(t, adapter.IsLegacy(ctxAt(legacytestutil.V9Height)))
 	require.False(t, adapter.IsLegacy(ctxAt(legacytestutil.V9Height+1)))
 }
 
 func TestIsLegacyNeverUpgraded(t *testing.T) {
-	adapter := loadedAdapter(t, 0)
+	adapter := newLoadedTestLegacyAdapter(t, 0)
 	require.False(t, adapter.IsLegacy(ctxAt(legacytestutil.V9Height-1)))
 	require.False(t, adapter.IsLegacy(ctxAt(1)))
 }

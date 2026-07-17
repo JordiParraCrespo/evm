@@ -20,7 +20,7 @@ func newParamsAdapter() (*legacy.LegacyAdapter, moduletestutil.TestEncodingConfi
 	return legacy.NewLegacyAdapter(encCfg.Codec, nil, nil), encCfg
 }
 
-func TestUnmarshalLegacyParams(t *testing.T) {
+func TestUnmarshalParams(t *testing.T) {
 	adapter, encCfg := newParamsAdapter()
 
 	legacyParams := evmlegacytypes.Params{
@@ -46,7 +46,7 @@ func TestUnmarshalLegacyParams(t *testing.T) {
 	bz, err := encCfg.Codec.Marshal(&legacyParams)
 	require.NoError(t, err)
 
-	result, err := adapter.UnmarshalLegacyParams(bz)
+	result, err := adapter.UnmarshalParams(bz)
 	require.NoError(t, err)
 
 	require.Equal(t, "aXRP", result.EvmDenom)
@@ -62,7 +62,7 @@ func TestUnmarshalLegacyParams(t *testing.T) {
 	require.Nil(t, result.ExtendedDenomOptions)
 }
 
-func TestUnmarshalLegacyParamsMinimalParams(t *testing.T) {
+func TestUnmarshalParamsMinimalParams(t *testing.T) {
 	adapter, encCfg := newParamsAdapter()
 
 	legacyParams := evmlegacytypes.Params{
@@ -73,7 +73,7 @@ func TestUnmarshalLegacyParamsMinimalParams(t *testing.T) {
 	bz, err := encCfg.Codec.Marshal(&legacyParams)
 	require.NoError(t, err)
 
-	result, err := adapter.UnmarshalLegacyParams(bz)
+	result, err := adapter.UnmarshalParams(bz)
 	require.NoError(t, err)
 
 	require.Equal(t, "aXRP", result.EvmDenom)
@@ -82,7 +82,7 @@ func TestUnmarshalLegacyParamsMinimalParams(t *testing.T) {
 	require.Equal(t, []string{"0x0000000000000000000000000000000000000800"}, result.ActiveStaticPrecompiles)
 }
 
-func TestUnmarshalLegacyParamsInvalidExtraEIP(t *testing.T) {
+func TestUnmarshalParamsInvalidExtraEIP(t *testing.T) {
 	adapter, encCfg := newParamsAdapter()
 
 	legacyParams := evmlegacytypes.Params{
@@ -94,12 +94,12 @@ func TestUnmarshalLegacyParamsInvalidExtraEIP(t *testing.T) {
 	bz, err := encCfg.Codec.Marshal(&legacyParams)
 	require.NoError(t, err)
 
-	_, err = adapter.UnmarshalLegacyParams(bz)
+	_, err = adapter.UnmarshalParams(bz)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "invalid legacy ExtraEIP")
 }
 
-func TestUnmarshalLegacyParamsRejectsCurrentSchema(t *testing.T) {
+func TestUnmarshalParamsRejectsCurrentSchema(t *testing.T) {
 	adapter, encCfg := newParamsAdapter()
 
 	// HistoryServeWindow (field 10, varint) collides with the legacy
@@ -116,15 +116,15 @@ func TestUnmarshalLegacyParamsRejectsCurrentSchema(t *testing.T) {
 	bz, err := encCfg.Codec.Marshal(&current)
 	require.NoError(t, err)
 
-	_, err = adapter.UnmarshalLegacyParams(bz)
+	_, err = adapter.UnmarshalParams(bz)
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "unmarshal legacy EVM params")
 }
 
-func TestUnmarshalLegacyParamsInvalidBytes(t *testing.T) {
+func TestUnmarshalParamsInvalidBytes(t *testing.T) {
 	adapter, _ := newParamsAdapter()
 
-	_, err := adapter.UnmarshalLegacyParams([]byte{0xFF, 0xFE, 0xFD})
+	_, err := adapter.UnmarshalParams([]byte{0xFF, 0xFE, 0xFD})
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "unmarshal legacy EVM params")
 }

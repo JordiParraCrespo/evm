@@ -1,5 +1,5 @@
 // Package legacy reads EVM state written in layouts that predate the v9
-// Ethermint → cosmos/evm migration.
+// Ethermint to cosmos/evm migration.
 package legacy
 
 import (
@@ -14,8 +14,9 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
-// V9 is the upgrade that migrated Ethermint state layouts to cosmos/evm.
-const V9 = "v9.0.0"
+// CosmosEVMUpgradeName is the name of the upgrade that migrated Ethermint
+// state layouts to cosmos/evm.
+const CosmosEVMUpgradeName = "v9.0.0"
 
 // UpgradeKeeper is the subset of the x/upgrade keeper used by LegacyAdapter.
 type UpgradeKeeper interface {
@@ -34,11 +35,11 @@ type codeHasher interface {
 
 // LegacyAdapter reads EVM state written in the pre-v9 (Ethermint) layout.
 type LegacyAdapter struct {
-	cdc      codec.BinaryCodec
-	uk       UpgradeKeeper
-	ak       AccountKeeper
-	v9Height int64
-	loaded   bool
+	cdc             codec.BinaryCodec
+	uk              UpgradeKeeper
+	ak              AccountKeeper
+	cosmosEvmHeight int64
+	loaded          bool
 }
 
 // NewLegacyAdapter returns an unloaded adapter; call Load once the store is loaded.
@@ -49,11 +50,11 @@ func NewLegacyAdapter(cdc codec.BinaryCodec, uk UpgradeKeeper, ak AccountKeeper)
 // Load reads the v9 upgrade height from the state mounted in ctx. Zero means
 // the chain has no pre-v9 history.
 func (l *LegacyAdapter) Load(ctx sdk.Context) error {
-	height, err := l.uk.GetDoneHeight(ctx, V9)
+	height, err := l.uk.GetDoneHeight(ctx, CosmosEVMUpgradeName)
 	if err != nil {
 		return fmt.Errorf("legacy: read v9 upgrade height: %w", err)
 	}
-	l.v9Height = height
+	l.cosmosEvmHeight = height
 	l.loaded = true
 	return nil
 }
@@ -64,7 +65,7 @@ func (l *LegacyAdapter) IsLegacy(ctx sdk.Context) bool {
 	if !l.loaded {
 		panic("legacy: IsLegacy called before Load")
 	}
-	return ctx.BlockHeight() < l.v9Height
+	return ctx.BlockHeight() < l.cosmosEvmHeight
 }
 
 // GetCodeHash reads a contract's code hash from the legacy EthAccount.

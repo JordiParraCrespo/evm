@@ -15,15 +15,15 @@ import (
 
 const legacyExtraEIPPrefix = "ethereum_"
 
-// UnmarshalLegacyParams converts pre-v9 (Ethermint) EVM params bytes to the
+// UnmarshalParams converts pre-v9 (Ethermint) EVM params bytes to the
 // current schema.
-func (l *LegacyAdapter) UnmarshalLegacyParams(bz []byte) (evmtypes.Params, error) {
+func (l *LegacyAdapter) UnmarshalParams(bz []byte) (evmtypes.Params, error) {
 	var legacyParams evmlegacytypes.Params
 	if err := l.cdc.Unmarshal(bz, &legacyParams); err != nil {
 		return evmtypes.Params{}, fmt.Errorf("unmarshal legacy EVM params: %w", err)
 	}
 
-	// "ethereum_3855" → 3855, mirroring the v9 upgrade migration.
+	// "ethereum_3855" to 3855, mirroring the v9 upgrade migration.
 	eips := make([]int64, len(legacyParams.ExtraEIPs))
 	for i, extraEIP := range legacyParams.ExtraEIPs {
 		sanitized := strings.TrimPrefix(extraEIP, legacyExtraEIPPrefix)

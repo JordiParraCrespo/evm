@@ -16,7 +16,7 @@ type FakeUpgradeKeeper struct {
 }
 
 func (f FakeUpgradeKeeper) GetDoneHeight(_ context.Context, name string) (int64, error) {
-	if name == legacy.V9 {
+	if name == legacy.CosmosEVMUpgradeName {
 		return f.V9Height, nil
 	}
 	return 0, nil
